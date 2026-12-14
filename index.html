@@ -3,104 +3,124 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Carta de Smith paso a paso (Interactiva)</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<title>Carta de Smith paso a paso — Modo Película y Comparativa Analítica</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
 :root{
-  --bg:#eef3f8;--panel:#fff;--ink:#14213d;--mute:#56657f;--grid:#b9c7dc;
-  --load:#d6336c;--move:#0b8f7d;--adm:#7048e8;--roe:#2f66d0;--stub:#d97706;--line:#cfd9e8;
-  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)
+  --bg:#eef3f8;--panel:#ffffff;--ink:#14213d;--mute:#52617d;--grid:#c3d0e3;
+  --load:#d6336c;--move:#0b8f7d;--adm:#7048e8;--roe:#2f66d0;--stub:#d97706;--line:#d5dfec;
+  --codebg:#f6f8fb;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --bg:#0e1626;--panel:#16213a;--ink:#e8eefb;--mute:#9db0d0;--grid:#3a4b6e;
-    --load:#ff6b9a;--move:#3ddbc2;--adm:#a58bff;--roe:#6b9bff;--stub:#fbbf24;--line:#2a3a5c
+    --bg:#0d1524;--panel:#162138;--ink:#eaf0fc;--mute:#9db0d0;--grid:#334466;
+    --load:#ff6b9a;--move:#3ddbc2;--adm:#a58bff;--roe:#6b9bff;--stub:#fbbf24;--line:#283757;
+    --codebg:#10192c;
   }
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif}
-header{padding:18px 18px 6px;max-width:1160px;margin:auto}
-h1{font-size:1.65rem;margin:0 0 4px}
-header p{margin:0;color:var(--mute);max-width:72ch}
+header{padding:18px 18px 8px;max-width:1240px;margin:auto}
+h1{font-size:1.6rem;margin:0 0 4px}
+header p{margin:0;color:var(--mute);max-width:78ch}
 .presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.presets button{font:inherit;font-size:.88rem;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
-.presets button:hover{border-color:var(--roe)}
-main{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);max-width:1160px;margin:auto;padding:12px 18px 40px}
-@media(min-width:920px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}.stick{position:sticky;top:12px}}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
-svg{width:100%;height:auto;display:block;touch-action:none;cursor:grab}
-nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-nav button{font:inherit;font-size:.9rem;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
-nav button[aria-pressed=true]{background:var(--roe);border-color:var(--roe);color:#fff;font-weight:700}
-h2{font-size:1.12rem;margin:4px 0 6px}
-.lesson p{margin:.45em 0}
-.lesson b.l{color:var(--load)}.lesson b.m{color:var(--move)}.lesson b.a{color:var(--adm)}.lesson b.s{color:var(--stub)}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:8px 0}
-label{font-size:.88rem;color:var(--mute);display:flex;flex-direction:column;gap:3px}
-input[type=number]{font:inherit;width:88px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-input[type=range]{width:100%;accent-color:var(--move);margin-top:4px}
-table{width:100%;border-collapse:collapse;font-size:.93rem;font-variant-numeric:tabular-nums;margin-top:8px}
-td{padding:5px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:right;font-weight:700}
-.btn{font:inherit;font-size:.92rem;padding:7px 13px;border-radius:9px;border:0;background:var(--move);color:#fff;cursor:pointer;font-weight:700}
+.presets button{font:inherit;font-size:.88rem;padding:7px 13px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font-weight:700}
+.presets button.active{background:var(--roe);color:#fff;border-color:var(--roe)}
+main{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);max-width:1240px;margin:auto;padding:10px 18px 42px}
+@media(min-width:960px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}.stick{position:sticky;top:12px}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px}
+svg{width:100%;height:auto;display:block;touch-action:none}
+.question-banner{background:var(--codebg);border:1px solid var(--line);border-left:5px solid var(--roe);border-radius:10px;padding:11px 14px;margin-bottom:12px}
+.question-banner .q-tag{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--roe);font-weight:700}
+.question-banner .q-text{font-size:1rem;font-weight:700;margin-top:2px}
+.player-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.btn{font:inherit;font-size:.9rem;padding:7px 13px;border-radius:9px;border:0;background:var(--move);color:#fff;cursor:pointer;font-weight:700}
+.btn.sec{background:var(--codebg);color:var(--ink);border:1px solid var(--line);font-weight:400}
 .btn.adm{background:var(--adm)}
-.btn.sec{background:var(--bg);color:var(--ink);border:1px solid var(--line);font-weight:400}
-.tip{font-size:.88rem;color:var(--mute);margin-top:8px}
-.callout{background:var(--bg);border-left:4px solid var(--adm);padding:9px 11px;border-radius:8px;margin-top:8px;font-size:.92rem}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.step-pills{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.step-pills button{font:inherit;font-size:.82rem;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);cursor:pointer}
+.step-pills button.cur{background:var(--ink);color:var(--panel);border-color:var(--ink);font-weight:700}
+.narration{background:var(--codebg);border-radius:10px;padding:12px 14px;min-height:112px}
+.narration h3{margin:0 0 5px;font-size:1.05rem;color:var(--roe)}
+.narration p{margin:0;font-size:.96rem}
+.compare-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
+@media(min-width:600px){.compare-grid{grid-template-columns:1fr 1fr}}
+.method-box{background:var(--codebg);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+.method-box h4{margin:0 0 6px;font-size:.95rem;display:flex;align-items:center;gap:6px}
+.method-box .formula{font-family:"JetBrains Mono",monospace;font-size:.82rem;background:var(--panel);padding:7px 9px;border-radius:7px;border:1px solid var(--line);overflow-x:auto;margin:6px 0;line-height:1.45}
+.method-box p{margin:4px 0;font-size:.88rem;color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:9px;align-items:flex-end;margin:8px 0}
+label{font-size:.85rem;color:var(--mute);display:flex;flex-direction:column;gap:2px}
+input[type=number]{font:inherit;width:82px;padding:5px 7px;border-radius:7px;border:1px solid var(--line);background:var(--codebg);color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums;margin-top:8px}
+td{padding:5px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:right;font-weight:700}
+.legend{font-size:.84rem;color:var(--mute);margin-top:8px;display:flex;flex-wrap:wrap;gap:10px}
 </style>
 </head>
 <body>
 <header>
-  <h1>Carta de Smith, paso a paso</h1>
-  <p>Arrastra el punto rosado o carga uno de los problemas de tu solucionario para ver cada giro en tiempo real.</p>
+  <h1>Carta de Smith: Desarrollo Animado + Fórmulas vs. Carta</h1>
+  <p>Elige un problema de tu solucionario: primero aparece la pregunta con la carta en blanco y luego se dibuja paso a paso mientras comparas cómo se hace <b>sin la carta (fórmulas)</b> y <b>con la carta (gráfico)</b>.</p>
   <div class="presets">
-    <button type="button" onclick="loadPreset(1)">Cargar Problema 1 (Z0=75Ω, l=2.2λ)</button>
-    <button type="button" onclick="loadPreset(2)">Cargar Problema 2 (Stub Zstub=100Ω)</button>
-    <button type="button" onclick="loadPreset(3)">Cargar Repaso Prob. 1 (Z0=50Ω, l=0.18λ)</button>
+    <button type="button" id="p1" class="active" onclick="selectProblem(1)">Problema 1: Línea de 2.2λ (Z0=75Ω)</button>
+    <button type="button" id="p2" onclick="selectProblem(2)">Problema 2: Stub en paralelo (Zstub=100Ω)</button>
+    <button type="button" id="p3" onclick="selectProblem(3)">Repaso Prob. 1: Línea de 0.18λ (Z0=50Ω)</button>
+    <button type="button" id="p0" onclick="selectProblem(0)">Modo libre (tus datos)</button>
   </div>
 </header>
 
 <main>
   <div class="card stick">
-    <svg id="sv" viewBox="-1.28 -1.28 2.56 2.56" role="img" aria-label="Carta de Smith interactiva"></svg>
-    <p class="tip">
-      <strong style="color:var(--load)">● Rosado:</strong> carga zc &nbsp;|&nbsp;
-      <strong style="color:var(--roe)">● Azul:</strong> círculo y lectura ROE &nbsp;|&nbsp;
-      <strong style="color:var(--adm)">● Morado:</strong> admitancia yc &nbsp;|&nbsp;
-      <strong style="color:var(--move)">● Verde:</strong> punto tras girar ℓ &nbsp;|&nbsp;
-      <strong style="color:var(--stub)">● Ámbar:</strong> recorrido del stub
-    </p>
+    <div class="question-banner">
+      <div class="q-tag" id="qTag">Enunciado del ejercicio</div>
+      <div class="q-text" id="qText"></div>
+    </div>
+
+    <div class="player-bar">
+      <button type="button" class="btn" id="playBtn" onclick="togglePlay()">▶ Reproducir desde cero</button>
+      <button type="button" class="btn sec" id="prevBtn" onclick="prevStep()">◀ Anterior</button>
+      <button type="button" class="btn sec" id="nextBtn" onclick="nextStep()">Siguiente ▶</button>
+      <button type="button" class="btn sec" onclick="resetToBlank()">↺ Carta en blanco</button>
+    </div>
+
+    <div class="step-pills" id="stepPills"></div>
+
+    <svg id="sv" viewBox="-1.28 -1.28 2.56 2.56" role="img" aria-label="Carta de Smith animada paso a paso"></svg>
+
+    <div class="legend">
+      <span><strong style="color:var(--load)">●</strong> Carga zc</span>
+      <span><strong style="color:var(--roe)">●</strong> Círculo y lectura ROE</span>
+      <span><strong style="color:var(--adm)">●</strong> Admitancia yc (180°)</span>
+      <span><strong style="color:var(--move)">●</strong> Giro hacia el generador</span>
+      <span><strong style="color:var(--stub)">●</strong> Recorrido del stub</span>
+    </div>
   </div>
 
   <div>
     <div class="card">
-      <nav id="tabs"></nav>
-      <div class="lesson" id="lesson"></div>
+      <div class="narration" id="narration"></div>
+
+      <div class="compare-grid">
+        <div class="method-box">
+          <h4>🧮 Cómo se calcula SIN la carta (Analítico)</h4>
+          <div id="analyticBox"></div>
+        </div>
+        <div class="method-box">
+          <h4>🧭 Cómo se hace CON la carta (Gráfico)</h4>
+          <div id="smithBox"></div>
+        </div>
+      </div>
     </div>
 
     <div class="card" style="margin-top:16px">
       <div class="row">
-        <label>Z0 (Ω)<input id="z0" type="number" value="50" min="1"></label>
-        <label>R carga (Ω)<input id="R" type="number" value="25" step="any"></label>
-        <label>X carga (Ω)<input id="X" type="number" value="-50" step="any"></label>
-        <label id="zstubBox" hidden>Zstub (Ω)<input id="zstub" type="number" value="50" min="1"></label>
+        <label>Z0 (Ω)<input id="z0" type="number" value="75" min="1"></label>
+        <label>R carga (Ω)<input id="R" type="number" value="100" step="any"></label>
+        <label>X carga (Ω)<input id="X" type="number" value="50" step="any"></label>
+        <label id="lBox">ℓ total (λ)<input id="ltot" type="number" value="2.2" step="0.01" min="0"></label>
+        <label id="zsBox" hidden>Zstub (Ω)<input id="zstub" type="number" value="100" min="1"></label>
       </div>
-
-      <div id="lenbox">
-        <label style="width:100%">
-          Longitud efectiva ℓ = <strong id="lv">0.000</strong> λ (sentido horario → generador)
-          <input id="len" type="range" min="0" max="0.5" step="0.001" value="0">
-        </label>
-        <div class="row">
-          <button type="button" class="btn" id="animBtn">▶ Animar giro</button>
-          <button type="button" class="btn sec" id="resetLen">ℓ = 0</button>
-          <button type="button" class="btn adm" id="stubBtn" hidden>Calcular d y stub</button>
-        </div>
-        <div class="row" id="solToggle" hidden>
-          <button type="button" class="btn sec" onclick="applyStubSol(0)">Solución 1 (primer corte g=1)</button>
-          <button type="button" class="btn sec" onclick="applyStubSol(1)">Solución 2 (segundo corte g=1)</button>
-        </div>
-      </div>
-
       <table id="out"></table>
     </div>
   </div>
@@ -117,316 +137,349 @@ const g2z=g=>div(add(cx(1,0),g),sub(cx(1,0),g));
 const z2g=z=>div(sub(z,cx(1,0)),add(z,cx(1,0)));
 const f=(v,n=2)=>(Math.abs(v)<5e-4?0:v).toFixed(n);
 const fc=(c,n=2)=>f(c.re,n)+(c.im<0?" − j":" + j")+f(Math.abs(c.im),n);
-function el(t,a,p=sv){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
-
-const st={R:25,X:-50,Z0:50,Zstub:50,l:0,tab:0,stubSol:null,stubIdx:0,animId:null};
-
-const tabs=[
-  "1 · Leer la carta",
-  "2 · Ubicar y ROE",
-  "3 · Girar por la línea",
-  "4 · Admitancia (180°)",
-  "5 · Stub en paralelo"
-];
-
-const lessons=[
-  `<h2>1. ¿Qué estás mirando?</h2>
-   <p>La Carta de Smith es un mapa de impedancias normalizadas: <b>z = Z / Z0</b>. Dividir entre Z0 hace que el <b>centro siempre sea 1</b> (adaptación perfecta).</p>
-   <p>Solo hay dos familias de líneas:</p>
-   <p>• <b>Círculos completos</b> (tocan el borde derecho): resistencia <b>r</b> constante.<br>
-      • <b>Arcos</b> (salen del borde derecho): reactancia <b>x</b> constante (arriba <b>+jx</b> inductivo, abajo <b>−jx</b> capacitivo).</p>
-   <p><i>Prueba:</i> arrastra el punto <b class="l">rosado</b> y mira cómo se iluminan su círculo r y su arco x.</p>`,
-
-  `<h2>2. Ubicar la carga y leer la ROE</h2>
-   <p>Cuando la carga Zc es distinta de Z0, parte de la señal rebota. La distancia desde el centro hasta el punto rosado es <b>|ρ|</b>.</p>
-   <p>Trazamos el <b>círculo de ROE</b> (azul punteado) con centro en el medio. Donde ese círculo corta el eje horizontal a la <b>derecha del centro</b> (punto azul), lees directamente la <b>ROE</b>.</p>
-   <p>Si prolongas una línea recta desde el centro pasando por tu carga hasta el borde exterior, lees la posición inicial en la escala <b>WTG</b> (longitudes de onda hacia el generador).</p>`,
-
-  `<h2>3. Moverse por la línea = girar en sentido horario</h2>
-   <p>En una línea sin pérdidas, al avanzar hacia el generador la magnitud <b>|ρ| no cambia</b>: el punto gira sobre el círculo azul en sentido <b>horario</b>.</p>
-   <p>Una vuelta completa equivale a <b>0.5 λ</b>. Por ejemplo, en el Problema 1 (ℓ = 2.2 λ), se quitan 4 vueltas completas (2.0 λ) y solo se gira <b>0.2 λ</b>.</p>
-   <p><i>Prueba:</i> pulsa <b>Animar giro</b> o mueve el deslizador para ver cómo el punto <b class="m">verde</b> marca la impedancia de entrada Zent.</p>`,
-
-  `<h2>4. Pasar a admitancia (y = 1/z)</h2>
-   <p>Cuando conectas un elemento <b>en paralelo</b> (como un stub), en paralelo se suman admitancias, no impedancias.</p>
-   <p>En la carta, la admitancia <b>yc</b> es el punto <b class="a">diametralmente opuesto</b> a zc (giro de <b>180° = λ/4</b>) sobre el mismo círculo de ROE.</p>
-   <p>A partir de ahí, los mismos círculos y arcos se leen como conductancia <b>g</b> y susceptancia <b>b</b> (y = g + jb).</p>`,
-
-  `<h2>5. Adaptar con un stub en paralelo (CC)</h2>
-   <p>Objetivo: llegar al centro (<b>y = 1</b>). Pasos:</p>
-   <p>1. Desde <b class="a">yc</b>, gira en sentido horario hasta cortar el círculo verde <b>g = 1</b>. Esa distancia es <b>d</b>, y ahí la admitancia vale <b>y = 1 ± jb</b>.<br>
-      2. El stub en cortocircuito debe aportar <b>∓jb</b> para cancelar la parte imaginaria.<br>
-      3. Si <b>Zstub ≠ Z0</b>, renormaliza: <b>y's = ys · (Zstub / Z0)</b>.<br>
-      4. En admitancias, el cortocircuito está en el borde derecho (<b>y = ∞</b>). Gira horario por el borde (<b class="s">arco ámbar</b>) hasta <b>y's</b> para leer el largo <b>ℓstub</b>.</p>
-   <div id="stubres" class="callout">Pulsa <b>Calcular d y stub</b> para ver la solución sobre la carta.</div>`
-];
-
-const nav=$("tabs");
-tabs.forEach((t,i)=>{
-  const b=document.createElement("button");
-  b.textContent=t;
-  b.onclick=()=>{st.tab=i;draw()};
-  nav.appendChild(b);
-});
-
 const P=g=>({x:g.re,y:-g.im});
 function wtg(g){let t=(180-ang(g))/720;return ((t%0.5)+0.5)%0.5}
+function el(t,a,p=sv){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
 
-function base(){
-  sv.innerHTML="";
-  const d=el("defs",{});
-  const cp=el("clipPath",{id:"cl"},d);
-  el("circle",{r:1},cp);
+const state={
+  mode:1, // 1=Prob1, 2=Prob2, 3=Repaso1, 0=Libre
+  Z0:75, R:100, X:50, ltot:2.2, Zstub:100,
+  step:0, // 0 = Solo pregunta + carta limpia
+  prog:1, // 0..1 progreso de animacion dentro del paso actual
+  playing:false,
+  raf:null
+};
 
-  el("circle",{r:1,fill:"var(--panel)",stroke:"var(--ink)","stroke-width":.012});
-  const g=el("g",{"clip-path":"url(#cl)",fill:"none",stroke:"var(--grid)","stroke-width":.004});
-  [0.2,0.5,1,2,5].forEach(r=>el("circle",{cx:r/(1+r),cy:0,r:1/(1+r)},g));
-  [0.2,0.5,1,2,5].forEach(x=>{
-    el("circle",{cx:1,cy:-1/x,r:1/x},g);
-    el("circle",{cx:1,cy:1/x,r:1/x},g);
-  });
-  el("line",{x1:-1,y1:0,x2:1,y2:0,stroke:"var(--grid)","stroke-width":.006});
-
-  const tx=(x,y,s,a="middle",col="var(--mute)",sz=.048)=>{
-    const t=el("text",{x,y,"font-size":sz,fill:col,"text-anchor":a,"font-family":"inherit"});
-    t.textContent=s;
-  };
-  [0.2,0.5,1,2,5].forEach(r=>tx((r-1)/(r+1)+.012,.055,r,"start"));
-  [0.2,0.5,1,2,5].forEach(x=>{
-    const G=div(cx(-1,x),cx(1,x));
-    tx(G.re*1.08,-G.im*1.08+.015,"+j"+x);
-    const H=div(cx(-1,-x),cx(1,-x));
-    tx(H.re*1.08,-H.im*1.08+.015,"−j"+x);
-  });
-
-  // Escala exterior WTG (0.00 a 0.45 λ)
-  for(let w=0;w<0.5;w+=0.05){
-    const th=(180-w*720)*Math.PI/180;
-    el("line",{x1:Math.cos(th)*.96,y1:-Math.sin(th)*.96,x2:Math.cos(th)*1.0,y2:-Math.sin(th)*1.0,stroke:"var(--ink)","stroke-width":.007});
-    if(Math.abs(w-0.25)>0.01 && w>0.01){
-      tx(Math.cos(th)*1.17,-Math.sin(th)*1.17+.014,w.toFixed(2)+"λ","middle","var(--mute)",.038);
-    }
+function getSteps(){
+  const isStub = (state.mode===2);
+  if(!isStub){
+    return [
+      {title:"0 · Pregunta y carta limpia", kind:"blank"},
+      {title:"1 · Normalizar y ubicar zc", kind:"locate"},
+      {title:"2 · Trazar círculo de ROE", kind:"roe"},
+      {title:"3 · Girar hacia el generador", kind:"rotate"},
+      {title:"4 · Leer resultado final", kind:"result"}
+    ];
+  }else{
+    return [
+      {title:"0 · Pregunta y carta limpia", kind:"blank"},
+      {title:"1 · Normalizar y ubicar zc", kind:"locate"},
+      {title:"2 · Círculo de ROE", kind:"roe"},
+      {title:"3 · Pasar a admitancia yc (180°)", kind:"admit"},
+      {title:"4 · Girar hasta g = 1 (hallar d)", kind:"g1"},
+      {title:"5 · Largo del stub (renormalizado)", kind:"stub"}
+    ];
   }
-  tx(-1.14,.016,"0 (0.0λ)","end");
-  tx(1.14,.016,"∞ (0.25λ)","start");
 }
 
-function allStubSolutions(zc,Z0,Zstub){
+function getQuestionText(){
+  if(state.mode===1) return "Problema 1: Línea sin pérdidas con Z0 = 75 Ω, longitud ℓ = 2.2λ y carga Zc = 100 + j50 Ω. Hallar ρc, ROE, impedancia en el centro (1.1λ) e impedancia de entrada Zent.";
+  if(state.mode===2) return "Problema 2: Adaptar una carga Zc = 5.57 − j10.4 Ω a una línea de Z0 = 50 Ω usando un stub simple en paralelo en cortocircuito con Zstub = 100 Ω. Hallar distancia d y longitud ℓstub.";
+  if(state.mode===3) return "Repaso Problema 1: Línea de Z0 = 50 Ω con carga Zc = 25 − j50 Ω y longitud ℓ = 0.18λ. Hallar zc, ROE, admitancia yc e impedancia de entrada Zs.";
+  return `Ejercicio personalizado: Z0 = ${state.Z0} Ω, Zc = ${fc(cx(state.R,state.X))} Ω, longitud ℓ = ${state.ltot} λ.`;
+}
+
+function solveStub(zc,Z0,Zstub){
   const G=z2g(zc),ga=cx(-G.re,-G.im);
   const rot=l=>{const a=-4*Math.PI*l;return mul(ga,cx(Math.cos(a),Math.sin(a)))};
   const gcond=l=>g2z(rot(l)).re-1;
-  const sols=[];
-  let prev=gcond(0);
+  let prev=gcond(0),d=0.1;
   for(let i=1;i<=10000;i++){
     const l=i/20000,c=gcond(l);
     if(prev*c<=0){
       let a=(i-1)/20000,b=l;
       for(let k=0;k<40;k++){const m=(a+b)/2;if(gcond(a)*gcond(m)<=0)b=m;else a=m}
-      const d=(a+b)/2;
-      const yd=g2z(rot(d)),bb=yd.im;
-      const ys=-bb; // susceptancia requerida normalizada a Z0
-      const ysp=ys*(Zstub/Z0); // renormalizada a Zstub
-      // Stub en CC: y's = -j cot(beta * ls) => cot(beta * ls) = -ysp
-      let bl=Math.atan2(1,-ysp);
-      if(bl<0)bl+=Math.PI;
-      const ls=bl/(2*Math.PI);
-      sols.push({d,b:bb,ys,ysp,ls});
+      d=(a+b)/2;break;
     }
     prev=c;
   }
-  return sols;
+  const yd=g2z(rot(d)),bb=yd.im,ys=-bb,ysp=ys*(Zstub/Z0);
+  let bl=Math.atan2(1,-ysp);if(bl<0)bl+=Math.PI;
+  return{d,b:bb,ys,ysp,ls:bl/(2*Math.PI)};
 }
 
-function draw(){
-  const Z0=st.Z0,zc=cx(st.R/Z0,st.X/Z0),G=z2g(zc),m=abs(G);
-  base();
-  [...nav.children].forEach((b,i)=>b.setAttribute("aria-pressed",i==st.tab));
-  $("lesson").innerHTML=lessons[st.tab];
+function drawBaseGrid(alpha=1){
+  sv.innerHTML="";
+  const d=el("defs",{});const cp=el("clipPath",{id:"cl"},d);el("circle",{r:1},cp);
+  el("circle",{r:1,fill:"var(--panel)",stroke:"var(--ink)","stroke-width":.012,opacity:alpha});
+  const g=el("g",{"clip-path":"url(#cl)",fill:"none",stroke:"var(--grid)","stroke-width":.004,opacity:alpha});
+  [0.2,0.5,1,2,5].forEach(r=>el("circle",{cx:r/(1+r),cy:0,r:1/(1+r)},g));
+  [0.2,0.5,1,2,5].forEach(x=>{el("circle",{cx:1,cy:-1/x,r:1/x},g);el("circle",{cx:1,cy:1/x,r:1/x},g)});
+  el("line",{x1:-1,y1:0,x2:1,y2:0,stroke:"var(--grid)","stroke-width":.006,opacity:alpha});
 
-  const t=st.tab,adm=t>=3,lineOn=t>=2;
-  $("lenbox").style.display=lineOn?"":"none";
-  $("stubBtn").hidden=t!=4;
-  $("zstubBox").hidden=t!=4;
-  $("solToggle").hidden=!(t==4 && st.stubSol && st.stubSol.length>1);
+  const tx=(x,y,s,a="middle",col="var(--mute)",sz=.044)=>{
+    const t=el("text",{x,y,"font-size":sz,fill:col,"text-anchor":a,"font-family":"inherit",opacity:alpha});
+    t.textContent=s;
+  };
+  [0.2,0.5,1,2,5].forEach(r=>tx((r-1)/(r+1)+.012,.052,r,"start"));
+  [0.2,0.5,1,2,5].forEach(x=>{
+    const G=div(cx(-1,x),cx(1,x));tx(G.re*1.08,-G.im*1.08+.015,"+j"+x);
+    const H=div(cx(-1,-x),cx(1,-x));tx(H.re*1.08,-H.im*1.08+.015,"−j"+x);
+  });
+  for(let w=0;w<0.5;w+=0.05){
+    const th=(180-w*720)*Math.PI/180;
+    el("line",{x1:Math.cos(th)*.96,y1:-Math.sin(th)*.96,x2:Math.cos(th)*1.0,y2:-Math.sin(th)*1.0,stroke:"var(--ink)","stroke-width":.007,opacity:alpha});
+    if(Math.abs(w-0.25)>0.01 && w>0.01) tx(Math.cos(th)*1.16,-Math.sin(th)*1.16+.013,w.toFixed(2)+"λ","middle","var(--mute)",.036);
+  }
+  tx(-1.13,.015,"0","end");tx(1.13,.015,"∞","start");
+  el("circle",{cx:0,cy:0,r:.012,fill:"var(--ink)",opacity:alpha});
+}
 
-  const mv=adm?cx(-G.re,-G.im):G;
-  const a=-4*Math.PI*st.l,Gl=mul(mv,cx(Math.cos(a),Math.sin(a)));
+function render(){
+  const steps=getSteps();
+  const cur=steps[state.step];
+  const p=state.prog; // 0 -> 1 en el paso activo
 
-  // Curvas guía de r y x en pestañas 1 y 2
-  if(t<=1){
-    const r=zc.re,x=zc.im,g=el("g",{"clip-path":"url(#cl)",fill:"none",stroke:"var(--load)","stroke-width":.012,opacity:.75});
+  $("qText").textContent=getQuestionText();
+  $("playBtn").textContent=state.playing?"⏸ Pausar animación":"▶ Reproducir desde cero";
+  $("prevBtn").disabled=(state.step===0);
+  $("nextBtn").disabled=(state.step===steps.length-1);
+
+  // Pills
+  const pills=$("stepPills");pills.innerHTML="";
+  steps.forEach((s,idx)=>{
+    const b=document.createElement("button");
+    b.textContent=s.title;
+    if(idx===state.step)b.className="cur";
+    b.onclick=()=>{stopPlay();state.step=idx;state.prog=1;render()};
+    pills.appendChild(b);
+  });
+
+  const Z0=state.Z0,Zc=cx(state.R,state.X),zc=cx(state.R/Z0,state.X/Z0);
+  const G=z2g(zc),m=abs(G),ROE=m<.9999?(1+m)/(1-m):Infinity;
+  const leff=((state.ltot%0.5)+0.5)%0.5;
+  const stub=solveStub(zc,Z0,state.Zstub);
+
+  // Dibujar carta base (en paso 0 aparece suave)
+  drawBaseGrid(cur.kind==="blank"?0.45:1);
+
+  const isStub=(state.mode===2);
+  const showLocate = state.step>=1;
+  const showROE = state.step>=2;
+  const showAdmit = isStub && state.step>=3;
+  const showRotate = (!isStub && state.step>=3) || (isStub && state.step>=4);
+  const showStubArc = isStub && state.step>=5;
+
+  // 1. Curvas guia r y x (animadas en paso 1)
+  if(showLocate){
+    const op = (state.step===1)?Math.min(1,p*1.4):0.35;
+    const r=zc.re,x=zc.im,g=el("g",{"clip-path":"url(#cl)",fill:"none",stroke:"var(--load)","stroke-width":.012,opacity:op});
     el("circle",{cx:r/(1+r),cy:0,r:1/(1+r)},g);
     if(Math.abs(x)>1e-6)el("circle",{cx:1,cy:-1/x,r:Math.abs(1/x)},g);
     else el("line",{x1:-1,y1:0,x2:1,y2:0},g);
+
+    const ptC=P(G);
+    const rad=(state.step===1)?0.038*Math.min(1,p*1.5):0.036;
+    el("circle",{cx:ptC.x,cy:ptC.y,r:rad,fill:"var(--load)",stroke:"var(--panel)","stroke-width":.009});
   }
 
-  // Círculo g=1 en pestaña 5
-  if(t==4){
-    el("circle",{cx:.5,cy:0,r:.5,fill:"none",stroke:"var(--move)","stroke-width":.014,"clip-path":"url(#cl)"});
-  }
-
-  // Círculo de ROE y punto de lectura ROE a la derecha
-  el("circle",{cx:0,cy:0,r:m,fill:"none",stroke:"var(--roe)","stroke-width":.011,"stroke-dasharray":".03 .022"});
-  el("circle",{cx:0,cy:0,r:.014,fill:"var(--ink)"});
-  if(m>0.02 && m<0.99){
-    el("circle",{cx:m,cy:0,r:.022,fill:"var(--roe)"});
-  }
-
-  // Línea radial WTG hacia el borde exterior
-  const refG=adm?mv:G;
-  if(abs(refG)>0.02){
-    const u=cx(refG.re/abs(refG),-refG.im/abs(refG));
-    el("line",{x1:0,y1:0,x2:u.re,y2:u.y,stroke:"var(--mute)","stroke-width":.005,"stroke-dasharray":".015 .015"});
-  }
-
-  // Diagonal z <-> y en pestañas 4 y 5
-  if(adm){
-    const p=P(G),q=P(mv);
-    el("line",{x1:p.x,y1:p.y,x2:q.x,y2:q.y,stroke:"var(--adm)","stroke-width":.007,"stroke-dasharray":".02 .02"});
-  }
-
-  // Arco de recorrido en línea
-  if(lineOn && st.l>0 && m>1e-4){
-    const p=P(mv),q=P(Gl),dl=st.l*720;
-    if(dl>=359)el("circle",{cx:0,cy:0,r:m,fill:"none",stroke:"var(--move)","stroke-width":.022});
-    else el("path",{d:`M${p.x} ${p.y}A${m} ${m} 0 ${dl>180?1:0} 1 ${q.x} ${q.y}`,fill:"none",stroke:"var(--move)","stroke-width":.024,"stroke-linecap":"round"});
-  }
-
-  // Arco del stub en cortocircuito por el borde exterior (desde y = inf a la derecha)
-  if(t==4 && st.stubSol && st.stubSol[st.stubIdx]){
-    const sol=st.stubSol[st.stubIdx];
-    const gStubEnd=z2g(cx(0,sol.ysp));
-    const qEnd=P(gStubEnd),dlStub=sol.ls*720;
-    el("path",{
-      d:`M1 0 A1 1 0 ${dlStub>180?1:0} 1 ${qEnd.x} ${qEnd.y}`,
-      fill:"none",stroke:"var(--stub)","stroke-width":.026,"stroke-linecap":"round"
+  // 2. Circulo de ROE (se dibuja progresivamente en paso 2)
+  if(showROE && m>0.01){
+    const circ=2*Math.PI*m;
+    const frac=(state.step===2)?p:1;
+    el("circle",{
+      cx:0,cy:0,r:m,fill:"none",stroke:"var(--roe)","stroke-width":.012,
+      "stroke-dasharray":`${circ*frac} ${circ}`
     });
-    el("circle",{cx:qEnd.x,cy:qEnd.y,r:.03,fill:"var(--stub)",stroke:"var(--panel)","stroke-width":.008});
+    if(frac>0.85 && m<0.99){
+      el("circle",{cx:m,cy:0,r:.024,fill:"var(--roe)"});
+    }
   }
 
-  if(adm){
-    const q=P(mv);
-    el("circle",{cx:q.x,cy:q.y,r:.032,fill:"var(--adm)",stroke:"var(--panel)","stroke-width":.008});
+  // 3. Paso a admitancia yc (180 grados en paso 3 si es stub)
+  const ga=cx(-G.re,-G.im);
+  if(showAdmit){
+    const frac=(state.step===3)?p:1;
+    const ptZ=P(G),ptY=P(ga);
+    const curX=ptZ.x+(ptY.x-ptZ.x)*frac,curY=ptZ.y+(ptY.y-ptZ.y)*frac;
+    el("line",{x1:ptZ.x,y1:ptZ.y,x2:curX,y2:curY,stroke:"var(--adm)","stroke-width":.008,"stroke-dasharray":".02 .018"});
+    el("circle",{cx:curX,cy:curY,r:.034,fill:"var(--adm)",stroke:"var(--panel)","stroke-width":.009});
   }
 
-  const p=P(G);
-  el("circle",{cx:p.x,cy:p.y,r:.038,fill:"var(--load)",stroke:"var(--panel)","stroke-width":.01,id:"pt",style:"cursor:grab"});
-
-  if(lineOn){
-    const q=P(Gl);
-    el("circle",{cx:q.x,cy:q.y,r:.032,fill:"var(--move)",stroke:"var(--panel)","stroke-width":.008});
+  // Circulo g=1 cuando buscamos corte o stub
+  if(isStub && state.step>=4){
+    el("circle",{cx:.5,cy:0,r:.5,fill:"none",stroke:"var(--move)","stroke-width":.013,"clip-path":"url(#cl)",opacity:.85});
   }
 
-  // Tabla de resultados
-  const ROE=m<.9999?(1+m)/(1-m):Infinity,zl=g2z(Gl),Zl=cx(zl.re*Z0,zl.im*Z0);
+  // 4. Giro horario hacia el generador
+  if(showRotate){
+    const targetL = isStub ? stub.d : leff;
+    const curL = ( ( !isStub && state.step===3 ) || ( isStub && state.step===4 ) ) ? targetL*p : targetL;
+    const startG = isStub ? ga : G;
+    const angRot = -4*Math.PI*curL;
+    const endG = mul(startG,cx(Math.cos(angRot),Math.sin(angRot)));
+    const p1=P(startG),p2=P(endG),deg=curL*720;
+    if(curL>0.002 && m>0.01){
+      el("path",{
+        d:`M${p1.x} ${p1.y}A${m} ${m} 0 ${deg>180?1:0} 1 ${p2.x} ${p2.y}`,
+        fill:"none",stroke:"var(--move)","stroke-width":.024,"stroke-linecap":"round"
+      });
+    }
+    el("circle",{cx:p2.x,cy:p2.y,r:.034,fill:"var(--move)",stroke:"var(--panel)","stroke-width":.009});
+  }
+
+  // 5. Arco del stub en CC desde y=inf por el borde exterior
+  if(showStubArc){
+    const curLs = (state.step===5)?stub.ls*p:stub.ls;
+    const gEnd = z2g(cx(0,stub.ysp));
+    // Interpolamos angulo en el borde desde 0 hasta ang(gEnd) en sentido horario
+    const endTheta = -4*Math.PI*curLs;
+    const qx=Math.cos(endTheta),qy=-Math.sin(endTheta);
+    const deg=curLs*720;
+    if(curLs>0.002){
+      el("path",{
+        d:`M1 0 A1 1 0 ${deg>180?1:0} 1 ${qx} ${qy}`,
+        fill:"none",stroke:"var(--stub)","stroke-width":.026,"stroke-linecap":"round"
+      });
+    }
+    el("circle",{cx:qx,cy:qy,r:.031,fill:"var(--stub)",stroke:"var(--panel)","stroke-width":.009});
+  }
+
+  updateExplanations(cur,Zc,zc,G,m,ROE,leff,stub);
+}
+
+function updateExplanations(cur,Zc,zc,G,m,ROE,leff,stub){
+  const Z0=state.Z0,yc=div(cx(1,0),zc);
+  const aEnd=-4*Math.PI*leff,Gl=mul(G,cx(Math.cos(aEnd),Math.sin(aEnd)));
+  const zl=g2z(Gl),Zl=cx(zl.re*Z0,zl.im*Z0);
+
+  const nar=$("narration"),an=$("analyticBox"),sm=$("smithBox");
+
+  if(cur.kind==="blank"){
+    nar.innerHTML=`<h3>Paso 0: Lee primero qué te piden antes de rayar la carta</h3>
+      <p>Tenemos la carta limpia. Antes de dibujar nada, identifica los tres datos de entrada: <b>Z0 = ${Z0} Ω</b>, la carga <b>Zc = ${fc(Zc)} Ω</b> y la longitud de línea <b>ℓ = ${state.ltot} λ</b>. Pulsa <b>Siguiente ▶</b> o <b>Reproducir</b> para ver el primer paso.</p>`;
+    an.innerHTML=`<div class="formula">Datos: Z0 = ${Z0} Ω, Zc = ${fc(Zc)} Ω</div><p>Sin carta necesitarás números complejos (fasores y tangentes hiperbólicas/trigonométricas).</p>`;
+    sm.innerHTML=`<div class="formula">Centro de la carta = Z0 (z = 1)</div><p>Con la carta solo harás divisiones simples y giros con compás/regla.</p>`;
+  }
+  else if(cur.kind==="locate"){
+    nar.innerHTML=`<h3>Paso 1: Normalizar y ubicar el punto de carga zc</h3>
+      <p>Dividimos <b>Zc entre Z0</b> para llevar el problema a la escala universal de la carta: <b>zc = ${fc(zc)}</b>. Busca el círculo de resistencia <b>r = ${f(zc.re)}</b> y crúzalo con el arco de reactancia <b>x = ${f(zc.im)}</b> (arriba si es +, abajo si es −).</p>`;
+    an.innerHTML=`<div class="formula">zc = Zc / Z0 = (${fc(Zc)}) / ${Z0}<br>zc = ${fc(zc)}</div><p>Aún no hay reflexión calculada: solo normalizamos la carga.</p>`;
+    sm.innerHTML=`<div class="formula">Círculo r = ${f(zc.re)} ∩ Arco x = ${f(zc.im)}</div><p>Donde se cruzan ambas curvas dibujas el <b>punto rosado</b> (posición WTG: <b>${f(wtg(G),3)} λ</b>).</p>`;
+  }
+  else if(cur.kind==="roe"){
+    nar.innerHTML=`<h3>Paso 2: Trazar el círculo de ROE y medir el rebote |ρ|</h3>
+      <p>Ponemos la punta del compás en el <b>centro (1.0)</b> y abrimos hasta el punto rosado. Ese radio es la magnitud del coeficiente de reflexión <b>|ρ| = ${f(m,3)}</b>. Donde el círculo corta el eje horizontal a la derecha lees directo <b>ROE = ${isFinite(ROE)?f(ROE):"∞"}</b>.</p>`;
+    an.innerHTML=`<div class="formula">ρc = (zc − 1)/(zc + 1) = ${f(m,3)} ∠ ${f(ang(G),1)}°<br>ROE = (1 + |ρc|)/(1 − |ρc|) = ${isFinite(ROE)?f(ROE):"∞"}</div><p>Requiere dividir dos números complejos y sacar su módulo.</p>`;
+    sm.innerHTML=`<div class="formula">Compás en centro → radio hasta zc<br>Corte eje derecho → ROE = ${isFinite(ROE)?f(ROE):"∞"}</div><p>No haces división compleja: el círculo te da la ROE visualmente.</p>`;
+  }
+  else if(cur.kind==="rotate"){
+    const vueltas=Math.floor(state.ltot/0.5);
+    nar.innerHTML=`<h3>Paso 3: Moverse hacia el generador = girar en sentido horario</h3>
+      <p>Cada vuelta completa en la carta vale <b>0.5 λ</b>. Quitamos ${vueltas} vuelta(s) completa(s) y giramos <b>${f(leff,3)} λ</b> en sentido <b>horario</b> sobre el círculo azul hasta el punto verde.</p>`;
+    an.innerHTML=`<div class="formula">Zs(ℓ) = Z0 · [Zc + jZ0·tan(βℓ)] / [Z0 + jZc·tan(βℓ)]<br>ó ρ(ℓ) = ρc · e^(−j2βℓ) → z = (1+ρ)/(1−ρ)</div><p>Sustituir tan(βℓ) con números complejos toma varios pasos de álgebra.</p>`;
+    sm.innerHTML=`<div class="formula">WTG inicial (${f(wtg(G),3)}λ) + ${f(leff,3)}λ<br>Giro horario sobre círculo ROE</div><p>Solo sumas en el borde exterior y lees las coordenadas del punto verde.</p>`;
+  }
+  else if(cur.kind==="result"){
+    nar.innerHTML=`<h3>Paso 4: Leer z en el punto verde y desnormalizar (× Z0)</h3>
+      <p>En el punto verde leemos <b>z = ${fc(zl)}</b>. Como al inicio dividimos entre Z0, ahora multiplicamos por <b>Z0 = ${Z0} Ω</b> para volver a ohmios reales: <b>Zent = ${fc(Zl)} Ω</b>.</p>`;
+    an.innerHTML=`<div class="formula">z = ${fc(zl)}<br>Zent = z · ${Z0} = ${fc(Zl)} Ω</div><p>Ambos métodos llegan exactamente al mismo valor.</p>`;
+    sm.innerHTML=`<div class="formula">Lectura en verde: r=${f(zl.re)}, x=${f(zl.im)}<br>Zent = (${fc(zl)}) × ${Z0} = ${fc(Zl)} Ω</div><p>Multiplicación directa por Z0.</p>`;
+  }
+  else if(cur.kind==="admit"){
+    nar.innerHTML=`<h3>Paso 3: Pasar de impedancia zc a admitancia yc (giro de 180°)</h3>
+      <p>Como el stub irá <b>en paralelo</b>, sumaremos admitancias. En la carta, <b>yc = 1/zc</b> es el punto <b>diametralmente opuesto</b> (cruzando por el centro, 180° = λ/4) sobre el mismo círculo de ROE: <b>yc = ${fc(yc)}</b>.</p>`;
+    an.innerHTML=`<div class="formula">yc = 1 / zc = 1 / (${fc(zc)})<br>yc = ${fc(yc)}</div><p>Requiere conjugar y dividir el complejo.</p>`;
+    sm.innerHTML=`<div class="formula">Recta desde zc pasando por el centro<br>Punto opuesto → yc = ${fc(yc)}</div><p>Solo trazas una línea recta por el centro y lees al otro lado.</p>`;
+  }
+  else if(cur.kind==="g1"){
+    nar.innerHTML=`<h3>Paso 4: Girar horario desde yc hasta cortar el círculo g = 1</h3>
+      <p>Avanzamos en sentido horario desde <b>yc</b> (WTG ${f(wtg(ga),3)}λ) hasta tocar el círculo verde <b>g = 1</b>. Ahí la parte real ya vale 1: <b>y = 1 ${stub.b<0?"−":"+"} j${f(Math.abs(stub.b),3)}</b>. La distancia recorrida es <b>d = ${f(stub.d,3)} λ</b>.</p>`;
+    an.innerHTML=`<div class="formula">Re{ y(d) } = 1<br>b = 2|ρ|/√(1−|ρ|²) = ${f(Math.abs(stub.b),3)}<br>d = ${f(stub.d,3)} λ</div><p>Se resuelve igualando a 1 la parte real de la ecuación de admitancia.</p>`;
+    sm.innerHTML=`<div class="formula">Círculo ROE ∩ Círculo g = 1<br>d = WTG_final − WTG_yc = ${f(stub.d,3)} λ</div><p>Visualmente es simplemente ver dónde chocan dos círculos.</p>`;
+  }
+  else if(cur.kind==="stub"){
+    const ratio=state.Zstub/state.Z0;
+    nar.innerHTML=`<h3>Paso 5: Calcular largo del stub en cortocircuito (y renormalizar si Zstub ≠ Z0)</h3>
+      <p>El stub debe aportar <b>ys = ${stub.ys<0?"−":"+"}j${f(Math.abs(stub.ys),3)}</b> (en base Z0=${Z0}Ω). Como <b>Zstub = ${state.Zstub} Ω</b>, renormalizamos: <b>y's = ys·(${state.Zstub}/${Z0}) = ${stub.ysp<0?"−":"+"}j${f(Math.abs(stub.ysp),3)}</b>. Partiendo del cortocircuito (<b>y=∞</b>, borde derecho) giramos horario por el borde hasta leer y's: <b>ℓstub = ${f(stub.ls,3)} λ</b>.</p>`;
+    an.innerHTML=`<div class="formula">y's = ys · (Zstub/Z0) = ${stub.ysp<0?"−":"+"}j${f(Math.abs(stub.ysp),3)}<br>−j·cot(β·ℓstub) = y's<br>ℓstub = ${f(stub.ls,3)} λ</div><p>Se despeja arcotangente/arcocotangente.</p>`;
+    sm.innerHTML=`<div class="formula">Inicio en borde derecho (CC: y = ∞)<br>Giro horario por el borde hasta ${stub.ysp<0?"−":"+"}j${f(Math.abs(stub.ysp),2)}<br>Recorrido = ${f(stub.ls,3)} λ</div><p>Mides el arco naranja en la escala exterior WTG.</p>`;
+  }
+
+  // Tabla resumen inferior
   const row=(a,b)=>`<tr><td>${a}</td><td>${b}</td></tr>`;
-  let h=row("z = Zc / Z0 (normalizada)",fc(zc))
-       +row("Reflexión |ρ| ∠ θ",`${f(m,3)} ∠ ${f(ang(G),1)}°`)
-       +row("ROE (corte eje derecho)",isFinite(ROE)?f(ROE):"∞")
-       +row("Posición carga (escala WTG)",f(wtg(G),3)+" λ");
-
-  if(adm){
-    const y=div(cx(1,0),zc);
-    h+=row("Admitancia yc = 1/zc",fc(y))
-      +row("Posición yc (escala WTG)",f(wtg(mv),3)+" λ");
-  }
-  if(lineOn){
-    h+=row(adm?"y tras girar ℓ":"z tras girar ℓ",fc(zl))
-      +(adm?row("Y tras girar (mS)",fc(cx(zl.re/Z0*1000,zl.im/Z0*1000))):row("Zent (Ω)",fc(Zl)))
-      +row("Giro aplicado ℓ",f(st.l,3)+" λ");
+  let h=row("zc = Zc / Z0",fc(zc))
+       +row("|ρc| y ROE",`${f(m,3)}  |  ROE = ${isFinite(ROE)?f(ROE):"∞"}`);
+  if(!isStub){
+    h+=row("ℓ efectiva (sin vueltas de 0.5λ)",f(leff,3)+" λ")
+      +row("z en el punto final",fc(zl))
+      +row("Zent final (Ω)",fc(Zl));
+  }else{
+    h+=row("yc = 1 / zc",fc(yc))
+      +row("Distancia d (hasta g=1)",f(stub.d,3)+" λ")
+      +row("Susceptancia stub y's (en Zstub)",`${stub.ysp<0?"−":"+"}j${f(Math.abs(stub.ysp),3)}`)
+      +row("Longitud del stub ℓstub",f(stub.ls,3)+" λ");
   }
   $("out").innerHTML=h;
-  $("lv").textContent=f(st.l,3);
+}
 
-  if(t==4 && st.stubSol && st.stubSol[st.stubIdx]){
-    const s=st.stubSol[st.stubIdx];
-    const ratio=st.Zstub/st.Z0;
-    $("stubres").innerHTML=
-      `<strong>Solución ${st.stubIdx+1}:</strong><br>`+
-      `• Distancia desde la carga: <b>d = ${f(s.d,3)} λ</b> (ahí y = 1 ${s.b<0?"−":"+"} j${f(Math.abs(s.b),3)})<br>`+
-      `• Susceptancia requerida (Z0): <b>ys = ${s.ys<0?"−":"+"}j${f(Math.abs(s.ys),3)}</b><br>`+
-      (Math.abs(ratio-1)>1e-3?`• Renormalizada a Zstub (${st.Zstub}Ω): <b>y's = ${s.ysp<0?"−":"+"}j${f(Math.abs(s.ysp),3)}</b><br>`:"")+
-      `• Largo del stub en CC: <b>ℓstub = ${f(s.ls,3)} λ</b>`;
+function animateCurrentStep(){
+  if(state.raf)cancelAnimationFrame(state.raf);
+  state.prog=0;
+  const dur=1100,t0=performance.now();
+  function tick(now){
+    const u=Math.min(1,(now-t0)/dur);
+    state.prog=u*(2-u); // ease-out suave
+    render();
+    if(u<1){
+      state.raf=requestAnimationFrame(tick);
+    }else if(state.playing){
+      const steps=getSteps();
+      if(state.step<steps.length-1){
+        setTimeout(()=>{
+          if(!state.playing)return;
+          state.step++;
+          animateCurrentStep();
+        },650);
+      }else{
+        state.playing=false;
+        render();
+      }
+    }
   }
+  state.raf=requestAnimationFrame(tick);
 }
 
-function moveTo(e){
-  const pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;
-  const q=pt.matrixTransform(sv.getScreenCTM().inverse());
-  let gx=q.x,gy=-q.y,mm=Math.hypot(gx,gy);
-  if(mm>.985){gx*=.985/mm;gy*=.985/mm}
-  const z=g2z(cx(gx,gy));
-  st.R=Math.round(z.re*st.Z0*10)/10;
-  st.X=Math.round(z.im*st.Z0*10)/10;
-  st.stubSol=null;
-  $("R").value=st.R;$("X").value=st.X;
-  draw();
+function stopPlay(){state.playing=false;if(state.raf)cancelAnimationFrame(state.raf)}
+function togglePlay(){
+  if(state.playing){stopPlay();render();return}
+  state.playing=true;
+  if(state.step>=getSteps().length-1)state.step=0;
+  if(state.step===0){state.step=1}
+  animateCurrentStep();
+}
+function nextStep(){
+  stopPlay();
+  const steps=getSteps();
+  if(state.step<steps.length-1){state.step++;animateCurrentStep()}
+}
+function prevStep(){
+  stopPlay();
+  if(state.step>0){state.step--;state.prog=1;render()}
+}
+function resetToBlank(){
+  stopPlay();state.step=0;state.prog=1;render();
 }
 
-let drag=false;
-sv.addEventListener("pointerdown",e=>{drag=true;sv.setPointerCapture(e.pointerId);moveTo(e)});
-sv.addEventListener("pointermove",e=>{if(drag)moveTo(e)});
-sv.addEventListener("pointerup",()=>drag=false);
+window.selectProblem=m=>{
+  stopPlay();
+  state.mode=m;state.step=0;state.prog=1;
+  [0,1,2,3].forEach(i=>$("p"+i).classList.toggle("active",i===m));
+  if(m===1){state.Z0=75;state.R=100;state.X=50;state.ltot=2.2;state.Zstub=75}
+  else if(m===2){state.Z0=50;state.R=5.57;state.X=-10.4;state.ltot=0;state.Zstub=100}
+  else if(m===3){state.Z0=50;state.R=25;state.X=-50;state.ltot=0.18;state.Zstub=50}
+  $("z0").value=state.Z0;$("R").value=state.R;$("X").value=state.X;$("ltot").value=state.ltot;$("zstub").value=state.Zstub;
+  $("lBox").hidden=(m===2);
+  $("zsBox").hidden=(m!==2);
+  render();
+};
 
-[["z0","Z0"],["R","R"],["X","X"],["zstub","Zstub"]].forEach(([id,k])=>$(id).addEventListener("input",e=>{
+[["z0","Z0"],["R","R"],["X","X"],["ltot","ltot"],["zstub","Zstub"]].forEach(([id,k])=>$(id).addEventListener("input",e=>{
   const v=parseFloat(e.target.value);
-  if(!isNaN(v)&&((k!="Z0"&&k!="Zstub")||v>0)){st[k]=v;st.stubSol=null;draw()}
+  if(!isNaN(v)&&((k!=="Z0"&&k!=="Zstub")||v>0)){stopPlay();state[k]=v;state.prog=1;render()}
 }));
 
-$("len").addEventListener("input",e=>{st.l=parseFloat(e.target.value);draw()});
-$("resetLen").onclick=()=>{st.l=0;$("len").value=0;draw()};
-
-$("animBtn").onclick=()=>{
-  if(st.animId){cancelAnimationFrame(st.animId);st.animId=null;$("animBtn").textContent="▶ Animar giro";return}
-  const target=st.l>0.005?st.l:0.25;
-  let cur=0;
-  $("animBtn").textContent="⏸ Pausar";
-  function step(){
-    cur+=0.004;
-    if(cur>=target){st.l=target;$("len").value=target;st.animId=null;$("animBtn").textContent="▶ Animar giro";draw();return}
-    st.l=cur;$("len").value=cur;draw();
-    st.animId=requestAnimationFrame(step);
-  }
-  step();
-};
-
-function applyStubSol(idx){
-  if(!st.stubSol||!st.stubSol[idx])return;
-  st.stubIdx=idx;
-  st.l=st.stubSol[idx].d;
-  $("len").value=st.l;
-  draw();
-}
-
-$("stubBtn").onclick=()=>{
-  const sols=allStubSolutions(cx(st.R/st.Z0,st.X/st.Z0),st.Z0,st.Zstub);
-  if(!sols.length){$("stubres").textContent="La carga ya está adaptada (g = 1, b = 0).";return}
-  st.stubSol=sols;
-  applyStubSol(0);
-};
-
-window.loadPreset=n=>{
-  st.stubSol=null;
-  if(n===1){
-    // Problema 1 del solucionario: Z0=75, Zc=100+j50, l=2.2λ -> equiv 0.2λ
-    st.Z0=75;st.R=100;st.X=50;st.Zstub=75;st.l=0.2;st.tab=2;
-  }else if(n===2){
-    // Problema 2 del solucionario: Z0=50, Zstub=100, Zc=5.57-j10.4
-    st.Z0=50;st.R=5.57;st.X=-10.4;st.Zstub=100;st.l=0;st.tab=4;
-  }else if(n===3){
-    // Problema 1 del repaso: Z0=50, Zc=25-j50, l=0.18λ
-    st.Z0=50;st.R=25;st.X=-50;st.Zstub=50;st.l=0.18;st.tab=2;
-  }
-  $("z0").value=st.Z0;$("R").value=st.R;$("X").value=st.X;$("zstub").value=st.Zstub;$("len").value=st.l;
-  if(n===2){
-    st.stubSol=allStubSolutions(cx(st.R/st.Z0,st.X/st.Z0),st.Z0,st.Zstub);
-    applyStubSol(0);
-  }else{
-    draw();
-  }
-};
-
-draw();
+render();
 </script>
 </body>
 </html>
