@@ -56,6 +56,12 @@ input[type=number]{font:inherit;width:82px;padding:5px 7px;border-radius:7px;bor
 table{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums;margin-top:8px}
 td{padding:5px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:right;font-weight:700}
 .legend{font-size:.84rem;color:var(--mute);margin-top:8px;display:flex;flex-wrap:wrap;gap:10px}
+.eq{font-family:"STIX Two Math","Cambria Math","Latin Modern Math",Georgia,serif;font-size:1.08rem;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 11px;margin:6px 0}
+.eql{padding:3px 0}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .25em;line-height:1.2}
+.fr .n{border-bottom:1.5px solid currentColor;padding:0 .3em}.fr .d{padding:0 .3em}
+.hl-r{color:var(--load);font-weight:700}.hl-x{color:var(--stub);font-weight:700}
+.speed{font:inherit;font-size:.88rem;padding:6px 8px;border-radius:9px;border:1px solid var(--line);background:var(--codebg);color:var(--ink)}
 </style>
 </head>
 <body>
@@ -82,6 +88,7 @@ td{padding:5px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:ri
       <button type="button" class="btn sec" id="prevBtn" onclick="prevStep()">◀ Anterior</button>
       <button type="button" class="btn sec" id="nextBtn" onclick="nextStep()">Siguiente ▶</button>
       <button type="button" class="btn sec" onclick="resetToBlank()">↺ Carta en blanco</button>
+      <select id="speed" class="speed" aria-label="Velocidad de la animación"><option value="0.5">Lento ×0.5</option><option value="1" selected>Normal ×1</option><option value="2">Rápido ×2</option></select>
     </div>
 
     <div class="step-pills" id="stepPills"></div>
@@ -152,26 +159,18 @@ const state={
   nextTimer:null
 };
 
+const fr=(n,d)=>`<span class="fr"><span class="n">${n}</span><span class="d">${d}</span></span>`;
+const eq=(L,p)=>`<div class="eq">${L.map((l,i)=>`<div class="eql" style="opacity:${Math.min(1,Math.max(.12,p*(L.length+.6)-i)).toFixed(2)}">${l}</div>`).join("")}</div>`;
 function getSteps(){
-  const isStub = (state.mode===2);
-  if(!isStub){
-    return [
-      {title:"0 · Pregunta y carta limpia", kind:"blank"},
-      {title:"1 · Normalizar y ubicar zc", kind:"locate"},
-      {title:"2 · Trazar círculo de ROE", kind:"roe"},
-      {title:"3 · Girar hacia el generador", kind:"rotate"},
-      {title:"4 · Leer resultado final", kind:"result"}
-    ];
-  }else{
-    return [
-      {title:"0 · Pregunta y carta limpia", kind:"blank"},
-      {title:"1 · Normalizar y ubicar zc", kind:"locate"},
-      {title:"2 · Círculo de ROE", kind:"roe"},
-      {title:"3 · Pasar a admitancia yc (180°)", kind:"admit"},
-      {title:"4 · Girar hasta g = 1 (hallar d)", kind:"g1"},
-      {title:"5 · Largo del stub (renormalizado)", kind:"stub"}
-    ];
-  }
+  const A=[
+    {title:"0 · Pregunta y carta limpia",kind:"blank"},
+    {title:"1 · Normalizar: z = Z/Z0",kind:"norm"},
+    {title:"2 · Ubicar r en el eje",kind:"findr"},
+    {title:"3 · Ubicar x en el borde",kind:"findx"},
+    {title:"4 · El cruce es zc",kind:"cross"},
+    {title:"5 · Círculo de ROE",kind:"roe"}];
+  if(state.mode!==2)return A.concat([{title:"6 · Girar hacia el generador",kind:"rotate"},{title:"7 · Leer resultado final",kind:"result"}]);
+  return A.concat([{title:"6 · Pasar a admitancia yc (180°)",kind:"admit"},{title:"7 · Girar hasta g = 1 (hallar d)",kind:"g1"},{title:"8 · Largo del stub (renormalizado)",kind:"stub"}]);
 }
 
 function getQuestionText(){
@@ -256,69 +255,60 @@ function render(){
   drawBaseGrid(cur.kind==="blank"?0.45:1);
 
   const isStub=(state.mode===2);
-  const showLocate = state.step>=1;
-  const showROE = state.step>=2;
-  const showAdmit = isStub && state.step>=3;
-  const showRotate = (!isStub && state.step>=3) || (isStub && state.step>=4);
-  const showStubArc = isStub && state.step>=5;
+  const idx=k=>steps.findIndex(s=>s.kind===k);
+  const reached=k=>idx(k)>=0&&state.step>=idx(k);
+  const at=k=>cur.kind===k;
+  const showROE=reached("roe"),showAdmit=reached("admit"),showRotate=reached("rotate")||reached("g1"),showStubArc=reached("stub");
+  const clamp=v=>Math.min(1,Math.max(0,v)),ph=(v,a,b)=>clamp((v-a)/(b-a));
+  const r=zc.re,x=zc.im,ptC=P(G),E=div(cx(-1,x),cx(1,x)),build=at("findr")||at("findx")||at("cross");
+  const lab=(px,py,s,col,anc="middle",sz=.052)=>{const t=el("text",{x:px,y:py,"font-size":sz,"font-weight":700,fill:col,"text-anchor":anc,"font-family":"inherit",stroke:"var(--panel)","stroke-width":.016,"paint-order":"stroke"});t.textContent=s};
+  const pathOf=(pts,col,w,frac,par)=>{if(frac<=0.001)return;el("path",{d:pts.map((q,i)=>(i?"L":"M")+q.x.toFixed(4)+" "+q.y.toFixed(4)).join(""),pathLength:1,"stroke-dasharray":`${frac} 1.01`,fill:"none",stroke:col,"stroke-width":w,"stroke-linecap":"round","stroke-linejoin":"round"},par)};
 
-  // 1. Cómo ubicar zc paso a paso (animado en paso 1)
-  if(showLocate){
-    const r=zc.re,x=zc.im;
-    const g=el("g",{"clip-path":"url(#cl)",fill:"none"});
-    const ptC=P(G);
-
-    if(state.step===1){
-      const pA = Math.min(1, p / 0.42);
-      const rLeftX = (r - 1) / (r + 1);
-      const curAxisX = pA * rLeftX;
-      el("line",{x1:0,y1:0,x2:curAxisX,y2:0,stroke:"var(--load)","stroke-width":.018,"stroke-linecap":"round"},g);
-      el("circle",{cx:curAxisX,cy:0,r:.02,fill:"var(--load)"});
-
-      const rCirc = 1/(1+r), rCx = r/(1+r);
-      const circR = 2*Math.PI*rCirc;
-      el("circle",{
-        cx:rCx,cy:0,r:rCirc,
-        stroke:"var(--load)","stroke-width":.014,
-        "stroke-dasharray":`${Math.max(0.008,circR*pA)} ${circR+0.2}`
-      },g);
-
-      if(p > 0.38){
-        const pB = Math.min(1, (p - 0.38) / 0.40);
-        if(Math.abs(x)>1e-6){
-          const xRad = Math.abs(1/x), xCy = -1/x;
-          const xCirc = 2*Math.PI*xRad;
-          el("circle",{
-            cx:1,cy:xCy,r:xRad,
-            stroke:"var(--stub)","stroke-width":.014,
-            "stroke-dasharray":`${Math.max(0.008,xCirc*pB)} ${xCirc+0.2}`
-          },g);
-          const edgeG = div(cx(-1,x),cx(1,x));
-          const edgeP = P(edgeG);
-          el("circle",{cx:edgeP.x,cy:edgeP.y,r:.022,fill:"var(--stub)"});
-        }else{
-          el("line",{x1:-1,y1:0,x2:-1+2*pB,y2:0,stroke:"var(--stub)","stroke-width":.015},g);
-        }
-      }
-
-      if(p > 0.75){
-        const pC = Math.min(1, (p - 0.75) / 0.25);
-        el("circle",{cx:ptC.x,cy:ptC.y,r:0.042*pC,fill:"none",stroke:"var(--load)","stroke-width":.01});
-        el("circle",{cx:ptC.x,cy:ptC.y,r:0.038*pC,fill:"var(--load)",stroke:"var(--panel)","stroke-width":.009});
-      }
-    }else{
-      const refG=el("g",{"clip-path":"url(#cl)",fill:"none",stroke:"var(--load)","stroke-width":.011,opacity:0.32});
-      el("circle",{cx:r/(1+r),cy:0,r:1/(1+r)},refG);
-      if(Math.abs(x)>1e-6)el("circle",{cx:1,cy:-1/x,r:Math.abs(1/x)},refG);
-      else el("line",{x1:-1,y1:0,x2:1,y2:0},refG);
-      el("circle",{cx:ptC.x,cy:ptC.y,r:0.036,fill:"var(--load)",stroke:"var(--panel)","stroke-width":.009});
-    }
+  // 1. Normalizar
+  if(reached("norm")){
+    if(at("norm")){const k=ph(p,0,.7);el("circle",{cx:0,cy:0,r:.03+.15*k,fill:"none",stroke:"var(--roe)","stroke-width":.012,opacity:1-k})}
+    if(!at("norm")||p>.55)lab(0,-1.2,"zc = "+fc(zc),"var(--ink)");
+  }
+  // 2. r en el eje horizontal + su círculo
+  const cR=r/(1+r),RR=1/(1+r),Ax=(r-1)/(r+1);
+  if(reached("findr")){
+    const pm=at("findr")?ph(p,0,.4):1,pc=at("findr")?ph(p,.4,1):1,gr=el("g",{opacity:build?1:.32});
+    if(at("findr"))el("line",{x1:0,y1:0,x2:Ax*pm,y2:0,stroke:"var(--load)","stroke-width":.02,"stroke-linecap":"round"},gr);
+    const pts=[];for(let i=0;i<=140;i++){const a=Math.PI+i/140*2*Math.PI;pts.push({x:cR+RR*Math.cos(a),y:RR*Math.sin(a)})}
+    pathOf(pts,"var(--load)",build?.016:.011,pc,gr);
+    el("circle",{cx:Ax*pm,cy:0,r:.026,fill:"var(--load)",stroke:"var(--panel)","stroke-width":.008},gr);
+    if(build&&pm>=1)lab(Ax,-.075,"r = "+f(r),"var(--load)");
+  }
+  // 3. x en el borde + su arco
+  if(reached("findx")){
+    const pm=at("findx")?ph(p,0,.4):1,pa=at("findx")?ph(p,.4,1):1,gx=el("g",{opacity:build?1:.32});
+    const th1=Math.atan2(E.im,E.re),th0=x>=0?Math.PI:-Math.PI,bp=[];
+    for(let i=0;i<=40;i++){const t=th0+(th1-th0)*pm*i/40;bp.push({x:Math.cos(t),y:-Math.sin(t)})}
+    if(at("findx"))pathOf(bp,"var(--stub)",.034,1,gx);
+    if(Math.abs(x)>1e-6){
+      const cy=-1/x,Rr=Math.abs(1/x),aE=Math.atan2(-E.im-cy,E.re-1),aN=Math.atan2(-cy,0);
+      let d=aN-aE;d=((d+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
+      const md=a=>({x:1+Rr*Math.cos(a),y:cy+Rr*Math.sin(a)}),q=md(aE+d/2);
+      if(Math.hypot(q.x,q.y)>1)d-=Math.sign(d)*2*Math.PI;
+      const ap=[];for(let i=0;i<=100;i++)ap.push(md(aE+d*i/100));
+      pathOf(ap,"var(--stub)",build?.016:.011,pa,gx);
+    }else pathOf([{x:-1,y:0},{x:1,y:0}],"var(--stub)",build?.016:.011,pa,gx);
+    const bq=bp[40];
+    el("circle",{cx:bq.x,cy:bq.y,r:.028,fill:"var(--stub)",stroke:"var(--panel)","stroke-width":.008},gx);
+    if(build&&pm>=1)lab(E.re*.8,-E.im*.8,"x = "+(x<0?"−j":"+j")+f(Math.abs(x)),"var(--stub)");
+  }
+  // 4. El cruce
+  if(reached("cross")){
+    const pc=at("cross")?ph(p,0,.45):1;
+    if(at("cross")){const k=ph(p,.2,1);el("circle",{cx:ptC.x,cy:ptC.y,r:.04+.13*k,fill:"none",stroke:"var(--load)","stroke-width":.012,opacity:1-k})}
+    el("circle",{cx:ptC.x,cy:ptC.y,r:.038*pc*(1+.35*Math.sin(pc*Math.PI)),fill:"var(--load)",stroke:"var(--panel)","stroke-width":.009});
+    if(pc>=1)lab(ptC.x+.06,ptC.y-.05,"zc","var(--load)","start");
   }
 
   // 2. Circulo de ROE (se dibuja progresivamente en paso 2)
   if(showROE && m>0.01){
     const circ=2*Math.PI*m;
-    const frac=(state.step===2)?p:1;
+    const frac=at("roe")?p:1;
     const dashLen = Math.max(0.01, circ*frac);
     el("circle",{
       cx:0,cy:0,r:m,fill:"none",stroke:"var(--roe)","stroke-width":.012,
@@ -332,7 +322,7 @@ function render(){
   // 3. Paso a admitancia yc (180 grados en paso 3 si es stub)
   const ga=cx(-G.re,-G.im);
   if(showAdmit){
-    const frac=(state.step===3)?p:1;
+    const frac=at("admit")?p:1;
     const ptZ=P(G),ptY=P(ga);
     const curX=ptZ.x+(ptY.x-ptZ.x)*frac,curY=ptZ.y+(ptY.y-ptZ.y)*frac;
     el("line",{x1:ptZ.x,y1:ptZ.y,x2:curX,y2:curY,stroke:"var(--adm)","stroke-width":.008,"stroke-dasharray":".02 .018"});
@@ -340,14 +330,14 @@ function render(){
   }
 
   // Circulo g=1 cuando buscamos corte o stub
-  if(isStub && state.step>=4){
+  if(isStub && reached("g1")){
     el("circle",{cx:.5,cy:0,r:.5,fill:"none",stroke:"var(--move)","stroke-width":.013,"clip-path":"url(#cl)",opacity:.85});
   }
 
   // 4. Giro horario hacia el generador
   if(showRotate){
     const targetL = isStub ? stub.d : leff;
-    const curL = ( ( !isStub && state.step===3 ) || ( isStub && state.step===4 ) ) ? targetL*p : targetL;
+    const curL = (at("rotate")||at("g1")) ? targetL*p : targetL;
     const startG = isStub ? ga : G;
     const angRot = -4*Math.PI*curL;
     const endG = mul(startG,cx(Math.cos(angRot),Math.sin(angRot)));
@@ -363,7 +353,7 @@ function render(){
 
   // 5. Arco del stub en CC desde y=inf por el borde exterior
   if(showStubArc){
-    const curLs = (state.step===5)?stub.ls*p:stub.ls;
+    const curLs = at("stub")?stub.ls*p:stub.ls;
     const gEnd = z2g(cx(0,stub.ysp));
     // Interpolamos angulo en el borde desde 0 hasta ang(gEnd) en sentido horario
     const endTheta = -4*Math.PI*curLs;
@@ -378,11 +368,12 @@ function render(){
     el("circle",{cx:qx,cy:qy,r:.031,fill:"var(--stub)",stroke:"var(--panel)","stroke-width":.009});
   }
 
-  updateExplanations(cur,Zc,zc,G,m,ROE,leff,stub);
+  updateExplanations(cur,Zc,zc,G,m,ROE,leff,stub,p);
 }
 
-function updateExplanations(cur,Zc,zc,G,m,ROE,leff,stub){
+function updateExplanations(cur,Zc,zc,G,m,ROE,leff,stub,p){
   const Z0=state.Z0,yc=div(cx(1,0),zc);
+  const one=cx(1,0),isStub=(state.mode===2),ga=cx(-G.re,-G.im);
   const aEnd=-4*Math.PI*leff,Gl=mul(G,cx(Math.cos(aEnd),Math.sin(aEnd)));
   const zl=g2z(Gl),Zl=cx(zl.re*Z0,zl.im*Z0);
 
@@ -394,53 +385,66 @@ function updateExplanations(cur,Zc,zc,G,m,ROE,leff,stub){
     an.innerHTML=`<div class="formula">Datos: Z0 = ${Z0} Ω, Zc = ${fc(Zc)} Ω</div><p>Sin carta necesitarás números complejos (fasores y tangentes hiperbólicas/trigonométricas).</p>`;
     sm.innerHTML=`<div class="formula">Centro de la carta = Z0 (z = 1)</div><p>Con la carta solo harás divisiones simples y giros con compás/regla.</p>`;
   }
-  else if(cur.kind==="locate"){
-    const rVal=zc.re, xVal=zc.im;
-    const rHint = rVal<1 ? "entre los círculos 0.5 y 1" : (rVal<2 ? "entre los círculos 1 y 2 (más cerca de 1 si es <1.5)" : "a la derecha del círculo 2");
-    const xAbs = Math.abs(xVal);
-    const xHint = xAbs<0.5 ? "entre 0 y 0.5" : (xAbs<1 ? "entre 0.5 y 1" : (xAbs<2 ? "entre 1 y 2" : "arriba/abajo de 2"));
-    const sideTxt = xVal>=0 ? `arriba (+j${f(xAbs)})` : `abajo (−j${f(xAbs)})`;
-    nar.innerHTML=`<h3>Paso 1: ¿Cómo se ubica zc = ${fc(zc)} en la rejilla?</h3>
-      <p>1) Primero ubica <b>r = ${f(rVal)}</b> sobre el eje horizontal (${rHint}) y traza su círculo completo.<br>
-      2) Luego ubica <b>x = ${xVal>=0?"+j":"−j"}${f(xAbs)}</b> ${sideTxt} (${xHint}) y sigue su arco hasta donde cruce el círculo de <b>r</b>.<br>
-      3) Ahí mismo (en el cruce) va el punto rosado.</p>`;
-    an.innerHTML=`<div class="formula">zc = Zc / Z0 = (${fc(Zc)}) / ${Z0}<br>zc = ${fc(zc)}</div><p>Primero calculas la división compleja entre Z0.</p>`;
-    sm.innerHTML=`<div class="formula">1. Eje real → r = ${f(rVal)} (${rHint})<br>2. Arco ${sideTxt} (${xHint})<br>3. Cruce = punto rosado</div><p>No adivinamos: interpolamos entre las curvas dibujadas y marcamos el cruce.</p>`;
+  else if(cur.kind==="norm"||cur.kind==="findr"||cur.kind==="findx"||cur.kind==="cross"){
+    const r=zc.re,x=zc.im,ax=Math.abs(x),xs=(x<0?"−j":"+j")+f(ax);
+    const cR=r/(1+r),RR=1/(1+r),Ax=(r-1)/(r+1),E=div(cx(-1,x),cx(1,x));
+    const R_=`<span class="hl-r">r = ${f(r)}</span>`,X_=`<span class="hl-x">x = ${xs}</span>`;
+    if(cur.kind==="norm"){
+      nar.innerHTML=`<h3>Paso 1: Normalizar, o sea dividir entre Z0</h3>
+        <p>La carta no entiende de ohmios: solo trabaja con números <b>sin unidades</b>. Por eso dividimos la carga entre Z0 = ${Z0} Ω. Sale <b>zc = r + jx</b>, con dos partes: ${R_} (la parte real) y ${X_} (la parte imaginaria). Esos dos números son las “coordenadas” del punto, como latitud y longitud en un mapa.</p>`;
+      an.innerHTML=eq([`z<sub>c</sub> = ${fr("Z<sub>c</sub>","Z<sub>0</sub>")} = ${fr(fc(Zc),Z0)}`,`z<sub>c</sub> = <span class="hl-r">${f(r)}</span> ${x<0?"−":"+"} j<span class="hl-x">${f(ax)}</span>`],p)+`<p>Es una división entre un complejo y un número real.</p>`;
+      sm.innerHTML=`<div class="formula">El centro de la carta es z = 1 (la carga ideal, Zc = Z0)<br>r = ${f(r)} → se busca en el eje horizontal<br>x = ${xs} → se busca en el borde</div><p>Ya no volvemos a usar ohmios hasta el final.</p>`;
+    }else if(cur.kind==="findr"){
+      nar.innerHTML=`<h3>Paso 2: Ubicar r en el eje horizontal</h3>
+        <p>Los valores de r están escritos sobre el <b>eje horizontal</b> (0.2, 0.5, 1, 2, 5…). Buscamos ${R_} y marcamos ese punto. Luego seguimos el <b>círculo</b> que pasa por él: todos sus puntos tienen la misma resistencia r. Fíjate que todos esos círculos se tocan en el extremo derecho (∞).</p>`;
+      an.innerHTML=eq([`centro = ${fr("r","1 + r")} = ${fr(f(r),f(1+r))} = ${f(cR,3)}`,`radio = ${fr("1","1 + r")} = ${f(RR,3)}`,`corta el eje en ${fr("r − 1","r + 1")} = ${f(Ax,3)}`],p)+`<p>Así se dibuja cada círculo de r de la carta.</p>`;
+      sm.innerHTML=`<div class="formula">1. Eje horizontal: buscar ${f(r)}<br>2. Seguir el círculo completo que pasa por ahí</div><p>El punto no está todavía: falta la otra coordenada.</p>`;
+    }else if(cur.kind==="findx"){
+      nar.innerHTML=`<h3>Paso 3: Ubicar x en el borde de la carta</h3>
+        <p>Los valores de x están escritos en el <b>borde</b>: arriba son <b>+j</b> (inductivo) y abajo <b>−j</b> (capacitivo). Buscamos ${X_}, marcamos ese punto del borde y seguimos el <b>arco</b> que sale de él hasta el extremo derecho (∞). Todos los puntos de ese arco tienen la misma reactancia x.</p>`;
+      an.innerHTML=(ax>1e-6?eq([`centro = (1 , ${fr("1","x")}) = (1 , ${f(1/x,3)})`,`radio = ${fr("1","|x|")} = ${f(1/ax,3)}`,`punto del borde: Γ = ${fr("jx − 1","jx + 1")} = 1 ∠ ${f(ang(E),1)}°`],p):eq([`x = 0 → el “arco” es el propio eje horizontal`],p))+`<p>Así se dibuja cada arco de x de la carta.</p>`;
+      sm.innerHTML=`<div class="formula">1. Borde: ${x>=0?"mitad de arriba (+j)":"mitad de abajo (−j)"}, buscar ${f(ax)}<br>2. Seguir el arco hasta ∞</div><p>Ahora tenemos dos curvas que se van a cruzar.</p>`;
+    }else{
+      nar.innerHTML=`<h3>Paso 4: Donde se cruzan está zc</h3>
+        <p>El círculo de ${R_} y el arco de ${X_} se cortan en un solo punto: ese punto es <b>zc = ${fc(zc)}</b>. Cada impedancia tiene exactamente un cruce. A partir de aquí ya no hace falta pensar en r y x: solo importa dónde cayó el punto.</p>`;
+      an.innerHTML=eq([`ρ<sub>c</sub> = ${fr("z<sub>c</sub> − 1","z<sub>c</sub> + 1")} = ${fr(fc(sub(zc,one)),fc(add(zc,one)))}`,`ρ<sub>c</sub> = ${f(m,3)} ∠ ${f(ang(G),1)}°`,`posición del punto: (${f(G.re,3)} , ${f(G.im,3)})`],p)+`<p>La carta es el plano de ρ con la rejilla de z dibujada encima.</p>`;
+      sm.innerHTML=`<div class="formula">Cruce de las dos curvas = zc<br>Distancia al centro = |ρ| = ${f(m,3)}</div><p>Sin hacer ninguna división compleja.</p>`;
+    }
   }
   else if(cur.kind==="roe"){
-    nar.innerHTML=`<h3>Paso 2: Trazar el círculo de ROE y medir el rebote |ρ|</h3>
+    nar.innerHTML=`<h3>Paso 5: Trazar el círculo de ROE y medir el rebote |ρ|</h3>
       <p>Ponemos la punta del compás en el <b>centro (1.0)</b> y abrimos hasta el punto rosado. Ese radio es la magnitud del coeficiente de reflexión <b>|ρ| = ${f(m,3)}</b>. Donde el círculo corta el eje horizontal a la derecha lees directo <b>ROE = ${isFinite(ROE)?f(ROE):"∞"}</b>.</p>`;
     an.innerHTML=`<div class="formula">ρc = (zc − 1)/(zc + 1) = ${f(m,3)} ∠ ${f(ang(G),1)}°<br>ROE = (1 + |ρc|)/(1 − |ρc|) = ${isFinite(ROE)?f(ROE):"∞"}</div><p>Requiere dividir dos números complejos y sacar su módulo.</p>`;
     sm.innerHTML=`<div class="formula">Compás en centro → radio hasta zc<br>Corte eje derecho → ROE = ${isFinite(ROE)?f(ROE):"∞"}</div><p>No haces división compleja: el círculo te da la ROE visualmente.</p>`;
   }
   else if(cur.kind==="rotate"){
     const vueltas=Math.floor(state.ltot/0.5);
-    nar.innerHTML=`<h3>Paso 3: Moverse hacia el generador = girar en sentido horario</h3>
+    nar.innerHTML=`<h3>Paso 6: Moverse hacia el generador = girar en sentido horario</h3>
       <p>Cada vuelta completa en la carta vale <b>0.5 λ</b>. Quitamos ${vueltas} vuelta(s) completa(s) y giramos <b>${f(leff,3)} λ</b> en sentido <b>horario</b> sobre el círculo azul hasta el punto verde.</p>`;
     an.innerHTML=`<div class="formula">Zs(ℓ) = Z0 · [Zc + jZ0·tan(βℓ)] / [Z0 + jZc·tan(βℓ)]<br>ó ρ(ℓ) = ρc · e^(−j2βℓ) → z = (1+ρ)/(1−ρ)</div><p>Sustituir tan(βℓ) con números complejos toma varios pasos de álgebra.</p>`;
     sm.innerHTML=`<div class="formula">WTG inicial (${f(wtg(G),3)}λ) + ${f(leff,3)}λ<br>Giro horario sobre círculo ROE</div><p>Solo sumas en el borde exterior y lees las coordenadas del punto verde.</p>`;
   }
   else if(cur.kind==="result"){
-    nar.innerHTML=`<h3>Paso 4: Leer z en el punto verde y desnormalizar (× Z0)</h3>
+    nar.innerHTML=`<h3>Paso 7: Leer z en el punto verde y desnormalizar (× Z0)</h3>
       <p>En el punto verde leemos <b>z = ${fc(zl)}</b>. Como al inicio dividimos entre Z0, ahora multiplicamos por <b>Z0 = ${Z0} Ω</b> para volver a ohmios reales: <b>Zent = ${fc(Zl)} Ω</b>.</p>`;
     an.innerHTML=`<div class="formula">z = ${fc(zl)}<br>Zent = z · ${Z0} = ${fc(Zl)} Ω</div><p>Ambos métodos llegan exactamente al mismo valor.</p>`;
     sm.innerHTML=`<div class="formula">Lectura en verde: r=${f(zl.re)}, x=${f(zl.im)}<br>Zent = (${fc(zl)}) × ${Z0} = ${fc(Zl)} Ω</div><p>Multiplicación directa por Z0.</p>`;
   }
   else if(cur.kind==="admit"){
-    nar.innerHTML=`<h3>Paso 3: Pasar de impedancia zc a admitancia yc (giro de 180°)</h3>
+    nar.innerHTML=`<h3>Paso 6: Pasar de impedancia zc a admitancia yc (giro de 180°)</h3>
       <p>Como el stub irá <b>en paralelo</b>, sumaremos admitancias. En la carta, <b>yc = 1/zc</b> es el punto <b>diametralmente opuesto</b> (cruzando por el centro, 180° = λ/4) sobre el mismo círculo de ROE: <b>yc = ${fc(yc)}</b>.</p>`;
     an.innerHTML=`<div class="formula">yc = 1 / zc = 1 / (${fc(zc)})<br>yc = ${fc(yc)}</div><p>Requiere conjugar y dividir el complejo.</p>`;
     sm.innerHTML=`<div class="formula">Recta desde zc pasando por el centro<br>Punto opuesto → yc = ${fc(yc)}</div><p>Solo trazas una línea recta por el centro y lees al otro lado.</p>`;
   }
   else if(cur.kind==="g1"){
-    nar.innerHTML=`<h3>Paso 4: Girar horario desde yc hasta cortar el círculo g = 1</h3>
+    nar.innerHTML=`<h3>Paso 7: Girar horario desde yc hasta cortar el círculo g = 1</h3>
       <p>Avanzamos en sentido horario desde <b>yc</b> (WTG ${f(wtg(ga),3)}λ) hasta tocar el círculo verde <b>g = 1</b>. Ahí la parte real ya vale 1: <b>y = 1 ${stub.b<0?"−":"+"} j${f(Math.abs(stub.b),3)}</b>. La distancia recorrida es <b>d = ${f(stub.d,3)} λ</b>.</p>`;
     an.innerHTML=`<div class="formula">Re{ y(d) } = 1<br>b = 2|ρ|/√(1−|ρ|²) = ${f(Math.abs(stub.b),3)}<br>d = ${f(stub.d,3)} λ</div><p>Se resuelve igualando a 1 la parte real de la ecuación de admitancia.</p>`;
     sm.innerHTML=`<div class="formula">Círculo ROE ∩ Círculo g = 1<br>d = WTG_final − WTG_yc = ${f(stub.d,3)} λ</div><p>Visualmente es simplemente ver dónde chocan dos círculos.</p>`;
   }
   else if(cur.kind==="stub"){
     const ratio=state.Zstub/state.Z0;
-    nar.innerHTML=`<h3>Paso 5: Calcular largo del stub en cortocircuito (y renormalizar si Zstub ≠ Z0)</h3>
+    nar.innerHTML=`<h3>Paso 8: Calcular largo del stub en cortocircuito (y renormalizar si Zstub ≠ Z0)</h3>
       <p>El stub debe aportar <b>ys = ${stub.ys<0?"−":"+"}j${f(Math.abs(stub.ys),3)}</b> (en base Z0=${Z0}Ω). Como <b>Zstub = ${state.Zstub} Ω</b>, renormalizamos: <b>y's = ys·(${state.Zstub}/${Z0}) = ${stub.ysp<0?"−":"+"}j${f(Math.abs(stub.ysp),3)}</b>. Partiendo del cortocircuito (<b>y=∞</b>, borde derecho) giramos horario por el borde hasta leer y's: <b>ℓstub = ${f(stub.ls,3)} λ</b>.</p>`;
     an.innerHTML=`<div class="formula">y's = ys · (Zstub/Z0) = ${stub.ysp<0?"−":"+"}j${f(Math.abs(stub.ysp),3)}<br>−j·cot(β·ℓstub) = y's<br>ℓstub = ${f(stub.ls,3)} λ</div><p>Se despeja arcotangente/arcocotangente.</p>`;
     sm.innerHTML=`<div class="formula">Inicio en borde derecho (CC: y = ∞)<br>Giro horario por el borde hasta ${stub.ysp<0?"−":"+"}j${f(Math.abs(stub.ysp),2)}<br>Recorrido = ${f(stub.ls,3)} λ</div><p>Mides el arco naranja en la escala exterior WTG.</p>`;
@@ -467,7 +471,8 @@ function animateCurrentStep(){
   stopTimersOnly();
   state.prog=0.08;
   render();
-  const dur=1100,t0=performance.now();
+  const spd=parseFloat($("speed").value)||1;
+  const dur=({norm:2200,findr:4200,findx:4200,cross:2600,roe:2200,rotate:3000,admit:2200,g1:3000,stub:3000}[getSteps()[state.step].kind]||1600)/spd,t0=performance.now();
   let done=false;
   function finishStep(){
     if(done)return;
@@ -482,7 +487,7 @@ function animateCurrentStep(){
           if(!state.playing)return;
           state.step++;
           animateCurrentStep();
-        },650);
+        },1400);
       }else{
         state.playing=false;
         render();
@@ -492,7 +497,7 @@ function animateCurrentStep(){
   function tick(now){
     if(done)return;
     const u=Math.min(1,Math.max(0.08,(now-t0)/dur));
-    state.prog=u*(2-u);
+    state.prog=u;
     render();
     if(u>=1){finishStep();return}
     state.raf=requestAnimationFrame(tick);
@@ -501,8 +506,8 @@ function animateCurrentStep(){
   state.fallbackTimer=setInterval(()=>{
     const elapsed=performance.now()-t0;
     const u=Math.min(1,Math.max(0.08,elapsed/dur));
-    if(u*(2-u) > state.prog){
-      state.prog=u*(2-u);
+    if(u > state.prog){
+      state.prog=u;
       render();
     }
     if(elapsed>=dur)finishStep();
