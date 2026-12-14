@@ -262,17 +262,57 @@ function render(){
   const showRotate = (!isStub && state.step>=3) || (isStub && state.step>=4);
   const showStubArc = isStub && state.step>=5;
 
-  // 1. Curvas guia r y x (animadas en paso 1)
+  // 1. Cómo ubicar zc paso a paso (animado en paso 1)
   if(showLocate){
-    const op = (state.step===1)?Math.max(0.25,Math.min(1,0.25+p*0.75)):0.35;
-    const r=zc.re,x=zc.im,g=el("g",{"clip-path":"url(#cl)",fill:"none",stroke:"var(--load)","stroke-width":.012,opacity:op});
-    el("circle",{cx:r/(1+r),cy:0,r:1/(1+r)},g);
-    if(Math.abs(x)>1e-6)el("circle",{cx:1,cy:-1/x,r:Math.abs(1/x)},g);
-    else el("line",{x1:-1,y1:0,x2:1,y2:0},g);
-
+    const r=zc.re,x=zc.im;
+    const g=el("g",{"clip-path":"url(#cl)",fill:"none"});
     const ptC=P(G);
-    const rad=(state.step===1)?(0.024+0.014*p):0.036;
-    el("circle",{cx:ptC.x,cy:ptC.y,r:rad,fill:"var(--load)",stroke:"var(--panel)","stroke-width":.009});
+
+    if(state.step===1){
+      const pA = Math.min(1, p / 0.42);
+      const rLeftX = (r - 1) / (r + 1);
+      const curAxisX = pA * rLeftX;
+      el("line",{x1:0,y1:0,x2:curAxisX,y2:0,stroke:"var(--load)","stroke-width":.018,"stroke-linecap":"round"},g);
+      el("circle",{cx:curAxisX,cy:0,r:.02,fill:"var(--load)"});
+
+      const rCirc = 1/(1+r), rCx = r/(1+r);
+      const circR = 2*Math.PI*rCirc;
+      el("circle",{
+        cx:rCx,cy:0,r:rCirc,
+        stroke:"var(--load)","stroke-width":.014,
+        "stroke-dasharray":`${Math.max(0.008,circR*pA)} ${circR+0.2}`
+      },g);
+
+      if(p > 0.38){
+        const pB = Math.min(1, (p - 0.38) / 0.40);
+        if(Math.abs(x)>1e-6){
+          const xRad = Math.abs(1/x), xCy = -1/x;
+          const xCirc = 2*Math.PI*xRad;
+          el("circle",{
+            cx:1,cy:xCy,r:xRad,
+            stroke:"var(--stub)","stroke-width":.014,
+            "stroke-dasharray":`${Math.max(0.008,xCirc*pB)} ${xCirc+0.2}`
+          },g);
+          const edgeG = div(cx(-1,x),cx(1,x));
+          const edgeP = P(edgeG);
+          el("circle",{cx:edgeP.x,cy:edgeP.y,r:.022,fill:"var(--stub)"});
+        }else{
+          el("line",{x1:-1,y1:0,x2:-1+2*pB,y2:0,stroke:"var(--stub)","stroke-width":.015},g);
+        }
+      }
+
+      if(p > 0.75){
+        const pC = Math.min(1, (p - 0.75) / 0.25);
+        el("circle",{cx:ptC.x,cy:ptC.y,r:0.042*pC,fill:"none",stroke:"var(--load)","stroke-width":.01});
+        el("circle",{cx:ptC.x,cy:ptC.y,r:0.038*pC,fill:"var(--load)",stroke:"var(--panel)","stroke-width":.009});
+      }
+    }else{
+      const refG=el("g",{"clip-path":"url(#cl)",fill:"none",stroke:"var(--load)","stroke-width":.011,opacity:0.32});
+      el("circle",{cx:r/(1+r),cy:0,r:1/(1+r)},refG);
+      if(Math.abs(x)>1e-6)el("circle",{cx:1,cy:-1/x,r:Math.abs(1/x)},refG);
+      else el("line",{x1:-1,y1:0,x2:1,y2:0},refG);
+      el("circle",{cx:ptC.x,cy:ptC.y,r:0.036,fill:"var(--load)",stroke:"var(--panel)","stroke-width":.009});
+    }
   }
 
   // 2. Circulo de ROE (se dibuja progresivamente en paso 2)
@@ -355,10 +395,17 @@ function updateExplanations(cur,Zc,zc,G,m,ROE,leff,stub){
     sm.innerHTML=`<div class="formula">Centro de la carta = Z0 (z = 1)</div><p>Con la carta solo harás divisiones simples y giros con compás/regla.</p>`;
   }
   else if(cur.kind==="locate"){
-    nar.innerHTML=`<h3>Paso 1: Normalizar y ubicar el punto de carga zc</h3>
-      <p>Dividimos <b>Zc entre Z0</b> para llevar el problema a la escala universal de la carta: <b>zc = ${fc(zc)}</b>. Busca el círculo de resistencia <b>r = ${f(zc.re)}</b> y crúzalo con el arco de reactancia <b>x = ${f(zc.im)}</b> (arriba si es +, abajo si es −).</p>`;
-    an.innerHTML=`<div class="formula">zc = Zc / Z0 = (${fc(Zc)}) / ${Z0}<br>zc = ${fc(zc)}</div><p>Aún no hay reflexión calculada: solo normalizamos la carga.</p>`;
-    sm.innerHTML=`<div class="formula">Círculo r = ${f(zc.re)} ∩ Arco x = ${f(zc.im)}</div><p>Donde se cruzan ambas curvas dibujas el <b>punto rosado</b> (posición WTG: <b>${f(wtg(G),3)} λ</b>).</p>`;
+    const rVal=zc.re, xVal=zc.im;
+    const rHint = rVal<1 ? "entre los círculos 0.5 y 1" : (rVal<2 ? "entre los círculos 1 y 2 (más cerca de 1 si es <1.5)" : "a la derecha del círculo 2");
+    const xAbs = Math.abs(xVal);
+    const xHint = xAbs<0.5 ? "entre 0 y 0.5" : (xAbs<1 ? "entre 0.5 y 1" : (xAbs<2 ? "entre 1 y 2" : "arriba/abajo de 2"));
+    const sideTxt = xVal>=0 ? `arriba (+j${f(xAbs)})` : `abajo (−j${f(xAbs)})`;
+    nar.innerHTML=`<h3>Paso 1: ¿Cómo se ubica zc = ${fc(zc)} en la rejilla?</h3>
+      <p>1) Primero ubica <b>r = ${f(rVal)}</b> sobre el eje horizontal (${rHint}) y traza su círculo completo.<br>
+      2) Luego ubica <b>x = ${xVal>=0?"+j":"−j"}${f(xAbs)}</b> ${sideTxt} (${xHint}) y sigue su arco hasta donde cruce el círculo de <b>r</b>.<br>
+      3) Ahí mismo (en el cruce) va el punto rosado.</p>`;
+    an.innerHTML=`<div class="formula">zc = Zc / Z0 = (${fc(Zc)}) / ${Z0}<br>zc = ${fc(zc)}</div><p>Primero calculas la división compleja entre Z0.</p>`;
+    sm.innerHTML=`<div class="formula">1. Eje real → r = ${f(rVal)} (${rHint})<br>2. Arco ${sideTxt} (${xHint})<br>3. Cruce = punto rosado</div><p>No adivinamos: interpolamos entre las curvas dibujadas y marcamos el cruce.</p>`;
   }
   else if(cur.kind==="roe"){
     nar.innerHTML=`<h3>Paso 2: Trazar el círculo de ROE y medir el rebote |ρ|</h3>
