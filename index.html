@@ -147,7 +147,9 @@ const state={
   step:0, // 0 = Solo pregunta + carta limpia
   prog:1, // 0..1 progreso de animacion dentro del paso actual
   playing:false,
-  raf:null
+  raf:null,
+  fallbackTimer:null,
+  nextTimer:null
 };
 
 function getSteps(){
@@ -262,14 +264,14 @@ function render(){
 
   // 1. Curvas guia r y x (animadas en paso 1)
   if(showLocate){
-    const op = (state.step===1)?Math.min(1,p*1.4):0.35;
+    const op = (state.step===1)?Math.max(0.25,Math.min(1,0.25+p*0.75)):0.35;
     const r=zc.re,x=zc.im,g=el("g",{"clip-path":"url(#cl)",fill:"none",stroke:"var(--load)","stroke-width":.012,opacity:op});
     el("circle",{cx:r/(1+r),cy:0,r:1/(1+r)},g);
     if(Math.abs(x)>1e-6)el("circle",{cx:1,cy:-1/x,r:Math.abs(1/x)},g);
     else el("line",{x1:-1,y1:0,x2:1,y2:0},g);
 
     const ptC=P(G);
-    const rad=(state.step===1)?0.038*Math.min(1,p*1.5):0.036;
+    const rad=(state.step===1)?(0.024+0.014*p):0.036;
     el("circle",{cx:ptC.x,cy:ptC.y,r:rad,fill:"var(--load)",stroke:"var(--panel)","stroke-width":.009});
   }
 
@@ -277,9 +279,10 @@ function render(){
   if(showROE && m>0.01){
     const circ=2*Math.PI*m;
     const frac=(state.step===2)?p:1;
+    const dashLen = Math.max(0.01, circ*frac);
     el("circle",{
       cx:0,cy:0,r:m,fill:"none",stroke:"var(--roe)","stroke-width":.012,
-      "stroke-dasharray":`${circ*frac} ${circ}`
+      "stroke-dasharray":`${dashLen} ${circ+0.1}`
     });
     if(frac>0.85 && m<0.99){
       el("circle",{cx:m,cy:0,r:.024,fill:"var(--roe)"});
@@ -414,19 +417,21 @@ function updateExplanations(cur,Zc,zc,G,m,ROE,leff,stub){
 }
 
 function animateCurrentStep(){
-  if(state.raf)cancelAnimationFrame(state.raf);
-  state.prog=0;
+  stopTimersOnly();
+  state.prog=0.08;
+  render();
   const dur=1100,t0=performance.now();
-  function tick(now){
-    const u=Math.min(1,(now-t0)/dur);
-    state.prog=u*(2-u); // ease-out suave
+  let done=false;
+  function finishStep(){
+    if(done)return;
+    done=true;
+    stopTimersOnly();
+    state.prog=1;
     render();
-    if(u<1){
-      state.raf=requestAnimationFrame(tick);
-    }else if(state.playing){
+    if(state.playing){
       const steps=getSteps();
       if(state.step<steps.length-1){
-        setTimeout(()=>{
+        state.nextTimer=setTimeout(()=>{
           if(!state.playing)return;
           state.step++;
           animateCurrentStep();
@@ -437,10 +442,32 @@ function animateCurrentStep(){
       }
     }
   }
+  function tick(now){
+    if(done)return;
+    const u=Math.min(1,Math.max(0.08,(now-t0)/dur));
+    state.prog=u*(2-u);
+    render();
+    if(u>=1){finishStep();return}
+    state.raf=requestAnimationFrame(tick);
+  }
   state.raf=requestAnimationFrame(tick);
+  state.fallbackTimer=setInterval(()=>{
+    const elapsed=performance.now()-t0;
+    const u=Math.min(1,Math.max(0.08,elapsed/dur));
+    if(u*(2-u) > state.prog){
+      state.prog=u*(2-u);
+      render();
+    }
+    if(elapsed>=dur)finishStep();
+  },40);
 }
 
-function stopPlay(){state.playing=false;if(state.raf)cancelAnimationFrame(state.raf)}
+function stopTimersOnly(){
+  if(state.raf){cancelAnimationFrame(state.raf);state.raf=null}
+  if(state.fallbackTimer){clearInterval(state.fallbackTimer);state.fallbackTimer=null}
+  if(state.nextTimer){clearTimeout(state.nextTimer);state.nextTimer=null}
+}
+function stopPlay(){state.playing=false;stopTimersOnly()}
 function togglePlay(){
   if(state.playing){stopPlay();render();return}
   state.playing=true;
